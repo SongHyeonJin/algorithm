@@ -1,23 +1,40 @@
-import java.util.*;
-
 class Solution {
     public int solution(int n, int w, int num) {
-        int answer = 0;
-        int count = 1;
+        int rows = (n + w - 1) / w;
+        int[][] grid = new int[rows][w];
 
-        while(true) {
-            int layerMax = ((num-1 + w) / w) * w;
-            int topBox = num+(layerMax-num)*2+1;
-            
-            if(n<=layerMax) {
-                if(n<num) answer = count-1;
-                else answer = count;
-                break;
+        int box = 1;
+        for (int r = 0; r < rows; r++) {
+            if (r % 2 == 0) {
+                for (int c = 0; c < w && box <= n; c++) {
+                    grid[r][c] = box++;
+                }
             } else {
-                count++;
-                num = topBox;
+                for (int c = w - 1; c >= 0 && box <= n; c--) {
+                    grid[r][c] = box++;
+                }
             }
         }
-        return answer;
+        
+        int targetRow = -1;
+        int targetCol = -1;
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < w; c++) {
+                if (grid[r][c] == num) {
+                    targetRow = r;
+                    targetCol = c;
+                    break;
+                }
+            }
+        }
+        
+        int count = 0;
+        for (int r = targetRow; r < rows; r++) {
+            if (grid[r][targetCol] > 0) {
+                count++;
+            }
+        }
+
+        return count;
     }
 }
