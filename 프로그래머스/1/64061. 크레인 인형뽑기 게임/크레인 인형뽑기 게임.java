@@ -1,30 +1,35 @@
-import java.util.Stack;
+import java.util.*;
 
 class Solution {
     public int solution(int[][] board, int[] moves) {
-        int answer = 0;
-        Stack<Integer> basket = new Stack<>();
-        
+        Deque<Integer> basket = new ArrayDeque<>();
+        int poppedCount = 0;
+
         for (int move : moves) {
-            int col = move - 1;
-            
-            for (int row = 0; row < board.length; row++) {
-                if (board[row][col] != 0) {
-                    int doll = board[row][col];
-                    board[row][col] = 0;
-                    
-                    if (!basket.isEmpty() && basket.peek() == doll) {
-                        basket.pop();
-                        answer += 2;
-                    } else {
-                        basket.push(doll);
-                    }
-                    
-                    break;
-                }
+            int doll = pickDoll(board, move - 1);
+            if (doll == 0) {
+                continue;
+            }
+
+            if (!basket.isEmpty() && basket.peekLast() == doll) {
+                basket.pollLast();
+                poppedCount += 2;
+            } else {
+                basket.addLast(doll);
             }
         }
-        
-        return answer;
+
+        return poppedCount;
+    }
+
+    private int pickDoll(int[][] board, int column) {
+        for (int row = 0; row < board.length; row++) {
+            int doll = board[row][column];
+            if (doll != 0) {
+                board[row][column] = 0;
+                return doll;
+            }
+        }
+        return 0;
     }
 }
